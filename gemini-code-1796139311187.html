@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrioPoints — Jai, Ryan & Anh (Live)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          keyframes: {
+            pop: {
+              '0%': { transform: 'scale(1)' },
+              '45%': { transform: 'scale(1.16)' },
+              '100%': { transform: 'scale(1)' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+          },
+          animation: {
+            pop: 'pop 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+            slideUp: 'slideUp 0.25s ease-out',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-indigo-500/20">
+          🏆
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">TrioPoints</h1>
+            <span id="syncStatusPill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="syncStatusText">Live Synced</span>
+            </span>
+          </div>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Jai • Ryan • Anh</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button
+          id="forceSyncBtn"
+          type="button"
+          title="Refresh from Cloud Now"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95 text-xs font-bold"
+        >
+          ↻
+        </button>
+
+        <button
+          id="openCategoriesModalBtn"
+          type="button"
+          title="Manage Shared Categories"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/50 transition active:scale-95"
+        >
+          <span>🏷️</span>
+          <span class="hidden sm:inline">Categories</span>
+        </button>
+
+        <button
+          id="openDataModalBtn"
+          type="button"
+          title="Export or Import JSON"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95"
+        >
+          <span>📦</span>
+          <span class="hidden sm:inline">Backup</span>
+        </button>
+
+        <button
+          id="openResetModalBtn"
+          type="button"
+          title="Reset Season Scores"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/50 transition active:scale-95"
+        >
+          <span>🔄</span>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Toggle Light/Dark Mode"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95"
+        >
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+    <section aria-labelledby="leaderboard-heading" class="space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Standings
+          </span>
+          <h2 id="leaderboard-heading" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Season Leaderboard</h2>
+        </div>
+        <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium" id="seasonSummary">
+          Next milestone: 100 pts
+        </div>
+      </div>
+
+      <div id="leaderboardGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5"></div>
+
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold tracking-tight">Shared Category Breakdown</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Compare net points earned per shared category across Jai, Ryan, and Anh</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-semibold">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>Jai</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Ryan</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Anh</span>
+          </div>
+        </div>
+        <div id="categoryComparisonGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+      <section aria-labelledby="quicklog-heading" class="lg:col-span-7 space-y-4">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="quicklog-heading" class="text-xl font-bold tracking-tight">Quick Log Individual Goals</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Shared categories, personal goals. Tap a goal on anyone's card to log points.</p>
+            </div>
+            <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/90 text-xs font-semibold">
+              <button type="button" data-type-filter="all" class="type-filter-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">All</button>
+              <button type="button" data-type-filter="positive" class="type-filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">+ Earn</button>
+              <button type="button" data-type-filter="penalty" class="type-filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">- Penalties</button>
+            </div>
+          </div>
+
+          <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+        </div>
+
+        <div id="friendActionCards" class="space-y-4"></div>
+      </section>
+
+      <div class="lg:col-span-5 space-y-6">
+        <section aria-labelledby="goals-heading" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 id="goals-heading" class="text-lg font-bold tracking-tight">Individual Goals</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Manage personal goals per friend</p>
+            </div>
+            <button
+              id="openGoalModalBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/20 transition active:scale-95"
+            >
+              <span>+ Add Goal</span>
+            </button>
+          </div>
+
+          <div id="manageFriendTabs" class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 text-xs font-semibold"></div>
+          <div id="goalsManageList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </section>
+
+        <section aria-labelledby="activity-heading" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 id="activity-heading" class="text-lg font-bold tracking-tight">Recent Activity</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Live audit log with 1-click undo</p>
+            </div>
+            <button
+              id="undoLatestBtn"
+              type="button"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 disabled:opacity-40 disabled:pointer-events-none transition active:scale-95"
+            >
+              <span>↩️ Undo Last</span>
+            </button>
+          </div>
+
+          <div id="activityFeedList" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Add / Edit Individual Goal Modal -->
+  <div id="goalModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5 animate-slideUp">
+      <div class="flex items-center justify-between">
+        <h3 id="goalModalTitle" class="text-lg font-bold">Add Individual Goal</h3>
+        <button type="button" data-close-modal="goalModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
+      </div>
+
+      <form id="goalForm" class="space-y-4">
+        <input type="hidden" id="goalIdInput" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="goalOwnerInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Friend (Owner)</label>
+            <select id="goalOwnerInput" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="jai">Jai</option>
+              <option value="ryan">Ryan</option>
+              <option value="anh">Anh</option>
+            </select>
+          </div>
+          <div>
+            <label for="goalCategoryInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Shared Category</label>
+            <select id="goalCategoryInput" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3">
+          <div class="col-span-1">
+            <label for="goalEmojiInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Emoji</label>
+            <input id="goalEmojiInput" type="text" maxlength="4" value="🎯" required class="w-full text-center text-xl px-2 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="col-span-3">
+            <label for="goalTitleInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Individual Goal Title</label>
+            <input id="goalTitleInput" type="text" placeholder="e.g., Run 5km under 25 mins" required maxlength="50" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="goalPointsInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Points (+ or -)</label>
+            <input id="goalPointsInput" type="number" step="1" min="-500" max="500" value="10" required class="w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <p class="text-[11px] text-slate-400 mt-1">Negative (e.g., -10) for penalties</p>
+          </div>
+          <div>
+            <label for="goalFrequencyInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Cadence / Tag</label>
+            <select id="goalFrequencyInput" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Daily">Daily</option>
+              <option value="Anytime">Anytime</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Penalty">Penalty</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="goalModal" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition active:scale-95">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage Shared Categories Modal -->
+  <div id="categoriesModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-5 animate-slideUp">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">Manage Shared Categories</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Categories are shared by Jai, Ryan, and Anh. Each person sets their own goals inside them.</p>
+        </div>
+        <button type="button" data-close-modal="categoriesModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
+      </div>
+
+      <form id="categoryForm" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 space-y-3">
+        <input type="hidden" id="categoryIdInput" />
+        <div class="flex items-center justify-between">
+          <span id="categoryFormLabel" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Add New Shared Category</span>
+          <button type="button" id="cancelCategoryEditBtn" class="hidden text-[11px] font-semibold text-slate-400 hover:text-slate-200">Cancel Edit</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="categoryEmojiInput" type="text" maxlength="4" value="✨" required aria-label="Category Emoji" class="w-12 text-center text-lg px-2 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="categoryNameInput" type="text" placeholder="e.g., Finance & Saving" required maxlength="32" class="flex-1 px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" id="saveCategoryBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition active:scale-95 shrink-0">Add</button>
+        </div>
+      </form>
+
+      <div id="sharedCategoriesList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" data-close-modal="categoriesModal" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Point Adjustment Modal -->
+  <div id="customAdjustModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5 animate-slideUp">
+      <div class="flex items-center justify-between">
+        <h3 id="customAdjustTitle" class="text-lg font-bold">Custom Point Adjustment</h3>
+        <button type="button" data-close-modal="customAdjustModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
+      </div>
+
+      <form id="customAdjustForm" class="space-y-4">
+        <input type="hidden" id="customAdjustFriendId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="customAdjustCategory" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Shared Category</label>
+            <select id="customAdjustCategory" class="w-full px-3 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div>
+            <label for="customAdjustPoints" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Points (+ or -)</label>
+            <input id="customAdjustPoints" type="number" step="1" min="-1000" max="1000" value="5" required class="w-full px-3.5 py-2.5 rounded-xl text-sm font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label for="customAdjustReason" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Reason / Note</label>
+          <input id="customAdjustReason" type="text" placeholder="e.g., Won weekend 5K challenge" required maxlength="50" class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="customAdjustModal" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition active:scale-95">Apply Points</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Export / Import JSON Modal -->
+  <div id="dataModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-5 animate-slideUp">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">Backup & Export Scoreboard</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Changes already sync live to Firebase. Use this to download or restore a JSON backup.</p>
+        </div>
+        <button type="button" data-close-modal="dataModal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <label for="jsonPayloadArea" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Scoreboard JSON State</label>
+          <button id="copyJsonBtn" type="button" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">📋 Copy to Clipboard</button>
+        </div>
+        <textarea id="jsonPayloadArea" rows="7" spellcheck="false" class="w-full p-3 rounded-xl font-mono text-xs bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="downloadJsonBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          ⬇️ Download .json
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" data-close-modal="dataModal" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Close</button>
+          <button id="importJsonBtn" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20 transition active:scale-95">
+            ⬆️ Import & Push Live
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Season Modal -->
+  <div id="resetModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-5 animate-slideUp">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0">⚠️</div>
+        <div>
+          <h3 class="text-lg font-bold">Reset Options</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <strong>Reset Season</strong> sets Jai, Ryan, and Anh back to 0 points and clears activity logs for everyone while keeping your shared categories and individual goals.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button id="factoryResetBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Restore Factory Defaults
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" data-close-modal="resetModal" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button id="confirmResetBtn" type="button" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-md shadow-rose-600/20 transition active:scale-95">
+            Reset Season to 0
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DB_BASE_URL = 'https://goals-92c2a-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const STATE_NODE_URL = `${DB_BASE_URL}/triopointsState.json`;
+      const LOCAL_CACHE_KEY = 'triopoints_live_cache_v1';
+      const THEME_KEY = 'triopoints_theme_v1';
+
+      const DEFAULT_FRIENDS = [
+        { id: 'jai', name: 'Jai', initials: 'JA', points: 0, accentGradient: 'from-indigo-500 to-blue-600', badgeBg: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30', barColor: 'bg-indigo-500' },
+        { id: 'ryan', name: 'Ryan', initials: 'RY', points: 0, accentGradient: 'from-emerald-500 to-teal-600', badgeBg: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30', barColor: 'bg-emerald-500' },
+        { id: 'anh', name: 'Anh', initials: 'AN', points: 0, accentGradient: 'from-amber-500 to-orange-600', badgeBg: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30', barColor: 'bg-amber-500' },
+      ];
+
+      const DEFAULT_CATEGORIES = [
+        { id: 'cat_fitness', name: 'Fitness & Health', emoji: '💪' },
+        { id: 'cat_study', name: 'Study & Work', emoji: '🧠' },
+        { id: 'cat_sleep', name: 'Sleep & Routine', emoji: '🌙' },
+        { id: 'cat_habits', name: 'Habits & Discipline', emoji: '⚡' },
+        { id: 'cat_penalties', name: 'Penalties', emoji: '🚨' },
+      ];
+
+      const DEFAULT_GOALS = [
+        { id: 'g_jai_1', friendId: 'jai', categoryId: 'cat_fitness', title: 'Lifting session (45m+)', points: 15, emoji: '🏋️', frequency: 'Daily' },
+        { id: 'g_jai_2', friendId: 'jai', categoryId: 'cat_study', title: '2 hrs LeetCode / Coding', points: 15, emoji: '💻', frequency: 'Daily' },
+        { id: 'g_jai_3', friendId: 'jai', categoryId: 'cat_sleep', title: 'In bed before 11:30 PM', points: 10, emoji: '🛌', frequency: 'Daily' },
+        { id: 'g_jai_4', friendId: 'jai', categoryId: 'cat_habits', title: 'Hit 140g protein target', points: 10, emoji: '🥩', frequency: 'Daily' },
+        { id: 'g_jai_5', friendId: 'jai', categoryId: 'cat_penalties', title: 'Ordered late-night takeaway', points: -10, emoji: '🍔', frequency: 'Penalty' },
+
+        { id: 'g_ryan_1', friendId: 'ryan', categoryId: 'cat_fitness', title: '5km Outdoor Run', points: 15, emoji: '🏃', frequency: 'Daily' },
+        { id: 'g_ryan_2', friendId: 'ryan', categoryId: 'cat_study', title: 'Finish uni lecture notes', points: 15, emoji: '📚', frequency: 'Daily' },
+        { id: 'g_ryan_3', friendId: 'ryan', categoryId: 'cat_sleep', title: 'Wake up before 7:30 AM', points: 10, emoji: '🌅', frequency: 'Daily' },
+        { id: 'g_ryan_4', friendId: 'ryan', categoryId: 'cat_habits', title: 'Read 25 pages non-fiction', points: 10, emoji: '📖', frequency: 'Daily' },
+        { id: 'g_ryan_5', friendId: 'ryan', categoryId: 'cat_penalties', title: 'Hit snooze 3+ times', points: -10, emoji: '⏰', frequency: 'Penalty' },
+
+        { id: 'g_anh_1', friendId: 'anh', categoryId: 'cat_fitness', title: '10,000 steps + mobility', points: 15, emoji: '👟', frequency: 'Daily' },
+        { id: 'g_anh_2', friendId: 'anh', categoryId: 'cat_study', title: 'Deep work block (90m)', points: 15, emoji: '🎯', frequency: 'Daily' },
+        { id: 'g_anh_3', friendId: 'anh', categoryId: 'cat_sleep', title: 'No screens 30m before bed', points: 10, emoji: '📵', frequency: 'Daily' },
+        { id: 'g_anh_4', friendId: 'anh', categoryId: 'cat_habits', title: 'Cooked homemade meal', points: 10, emoji: '🥗', frequency: 'Anytime' },
+        { id: 'g_anh_5', friendId: 'anh', categoryId: 'cat_penalties', title: 'Doomscrolled > 1 hr', points: -10, emoji: '📱', frequency: 'Penalty' },
+      ];
+
+      function createDefaultState() {
+        return {
+          friends: DEFAULT_FRIENDS.map((f) => ({ ...f })),
+          categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
+          goals: DEFAULT_GOALS.map((g) => ({ ...g })),
+          activities: [],
+          celebratedMilestones: {},
+          updatedAt: Date.now(),
+        };
+      }
+
+      function normalizeState(raw) {
+        const base = createDefaultState();
+        if (!raw || typeof raw !== 'object') return base;
+
+        const categories = Array.isArray(raw.categories) && raw.categories.length > 0
+          ? raw.categories.map((c, idx) => ({
+              id: String(c.id || `cat_${idx}`),
+              name: String(c.name || 'General').trim() || 'General',
+              emoji: String(c.emoji || '🏷️'),
+            }))
+          : base.categories;
+
+        const validCatIds = new Set(categories.map((c) => c.id));
+        const fallbackCatId = categories[0].id;
+
+        const friends = DEFAULT_FRIENDS.map((df) => {
+          const found = Array.isArray(raw.friends) ? raw.friends.find((f) => f && f.id === df.id) : null;
+          return {
+            ...df,
+            points: found && Number.isFinite(Number(found.points)) ? Number(found.points) : 0,
+          };
+        });
+
+        const goals = Array.isArray(raw.goals)
+          ? raw.goals.map((g, idx) => ({
+              id: String(g.id || `goal_${idx}_${Date.now()}`),
+              friendId: ['jai', 'ryan', 'anh'].includes(g.friendId) ? g.friendId : 'jai',
+              categoryId: validCatIds.has(g.categoryId) ? g.categoryId : fallbackCatId,
+              title: String(g.title || 'Untitled Goal').trim() || 'Untitled Goal',
+              points: Number.isFinite(Number(g.points)) ? Number(g.points) : 10,
+              emoji: String(g.emoji || '🎯'),
+              frequency: String(g.frequency || 'Daily'),
+            }))
+          : base.goals;
+
+        const activities = Array.isArray(raw.activities)
+          ? raw.activities.slice(0, 120).map((a, idx) => ({
+              id: String(a.id || `act_${idx}_${Date.now()}`),
+              friendId: ['jai', 'ryan', 'anh'].includes(a.friendId) ? a.friendId : 'jai',
+              friendName: String(a.friendName || 'Friend'),
+              goalTitle: String(a.goalTitle || 'Adjustment'),
+              categoryId: validCatIds.has(a.categoryId) ? a.categoryId : fallbackCatId,
+              emoji: String(a.emoji || '✨'),
+              delta: Number.isFinite(Number(a.delta)) ? Number(a.delta) : 0,
+              timestamp: Number.isFinite(Number(a.timestamp)) ? Number(a.timestamp) : Date.now(),
+            }))
+          : [];
+
+        const celebratedMilestones =
+          raw.celebratedMilestones && typeof raw.celebratedMilestones === 'object'
+            ? raw.celebratedMilestones
+            : {};
+
+        return {
+          friends,
+          categories,
+          goals,
+          activities,
+          celebratedMilestones,
+          updatedAt: Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : Date.now(),
+        };
+      }
+
+      function readLocalCache() {
+        try {
+          const saved = localStorage.getItem(LOCAL_CACHE_KEY);
+          return saved ? normalizeState(JSON.parse(saved)) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function writeLocalCache(s) {
+        try {
+          localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(s));
+        } catch {}
+      }
+
+      let state = readLocalCache() || createDefaultState();
+      let activeTypeFilter = 'all';
+      let activeCategoryFilter = 'all';
+      let activeManageFriendId = 'jai';
+      let lastPoppedFriendId = null;
+      let eventSource = null;
+      let isPushing = false;
+      let pendingPush = false;
+
+      function setSyncStatus(mode, label) {
+        const pill = document.getElementById('syncStatusPill');
+        const dot = document.getElementById('syncDot');
+        const text = document.getElementById('syncStatusText');
+        text.textContent = label;
+        dot.className = 'w-1.5 h-1.5 rounded-full';
+
+        if (mode === 'live') {
+          pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
+          dot.classList.add('bg-emerald-500', 'animate-pulse');
+        } else if (mode === 'syncing') {
+          pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30';
+          dot.classList.add('bg-indigo-500', 'animate-ping');
+        } else {
+          pill.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30';
+          dot.classList.add('bg-amber-500');
+        }
+      }
+
+      async function pushStateToCloud() {
+        state.updatedAt = Date.now();
+        writeLocalCache(state);
+
+        if (isPushing) {
+          pendingPush = true;
+          return;
+        }
+        isPushing = true;
+        setSyncStatus('syncing', 'Syncing...');
+
+        try {
+          const res = await fetch(STATE_NODE_URL, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          setSyncStatus('live', 'Live Synced');
+        } catch (err) {
+          console.warn('Cloud sync error, cached locally:', err);
+          setSyncStatus('offline', 'Offline Cache');
+        } finally {
+          isPushing = false;
+          if (pendingPush) {
+            pendingPush = false;
+            pushStateToCloud();
+          }
+        }
+      }
+
+      async function fetchStateFromCloud(seedIfEmpty = false) {
+        setSyncStatus('syncing', 'Syncing...');
+        try {
+          const res = await fetch(STATE_NODE_URL, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+
+          if (data && typeof data === 'object') {
+            state = normalizeState(data);
+            writeLocalCache(state);
+            renderAll();
+            setSyncStatus('live', 'Live Synced');
+          } else if (seedIfEmpty) {
+            state = readLocalCache() || createDefaultState();
+            await pushStateToCloud();
+            renderAll();
+          } else {
+            setSyncStatus('live', 'Live Synced');
+          }
+        } catch (err) {
+          console.warn('Could not fetch from Firebase:', err);
+          setSyncStatus('offline', 'Offline Cache');
+          renderAll();
+        }
+      }
+
+      function subscribeToRealtimeUpdates() {
+        if (eventSource) {
+          eventSource.close();
+          eventSource = null;
+        }
+        try {
+          const es = new EventSource(STATE_NODE_URL, {
+            headers: { Accept: 'text/event-stream' },
+          });
+          es.addEventListener('put', (event) => {
+            if (isPushing) return;
+            try {
+              const payload = JSON.parse(event.data);
+              if (payload && payload.path === '/' && payload.data && typeof payload.data === 'object') {
+                const incoming = normalizeState(payload.data);
+                if (incoming.updatedAt !== state.updatedAt) {
+                  state = incoming;
+                  writeLocalCache(state);
+                  renderAll();
+                }
+                setSyncStatus('live', 'Live Synced');
+              } else if (payload && payload.path === '/' && payload.data === null) {
+                fetchStateFromCloud(false);
+              } else if (payload && payload.path && payload.path !== '/') {
+                fetchStateFromCloud(false);
+              }
+            } catch {}
+          });
+          es.addEventListener('patch', () => {
+            if (!isPushing) fetchStateFromCloud(false);
+          });
+          es.onerror = () => {
+            setSyncStatus('offline', 'Reconnecting...');
+          };
+          eventSource = es;
+        } catch {
+          setInterval(() => {
+            if (!isPushing && document.visibilityState === 'visible') {
+              fetchStateFromCloud(false);
+            }
+          }, 5000);
+        }
+      }
+
+      function saveAndSync() {
+        writeLocalCache(state);
+        renderAll();
+        pushStateToCloud();
+      }
+
+      // Theme handling
+      function initTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        const isDark = saved ? saved === 'dark' : true;
+        document.documentElement.classList.toggle('dark', isDark);
+        document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      }
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDarkNow = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(THEME_KEY, isDarkNow ? 'dark' : 'light');
+        document.getElementById('themeIcon').textContent = isDarkNow ? '☀️' : '🌙';
+      });
+
+      document.getElementById('forceSyncBtn').addEventListener('click', () => {
+        fetchStateFromCloud(false);
+        showToast('Refreshed from live database');
+      });
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const colorClass =
+          type === 'success'
+            ? 'bg-emerald-600 text-white'
+            : type === 'error'
+            ? 'bg-rose-600 text-white'
+            : 'bg-slate-900 dark:bg-slate-800 text-white border border-slate-700';
+
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold shadow-lg animate-slideUp ${colorClass}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(6px)';
+          toast.style.transition = 'all 0.2s ease';
+          setTimeout(() => toast.remove(), 200);
+        }, 2600);
+      }
+
+      function triggerCelebration(friendName, milestone) {
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.65 } });
+        }
+        showToast(`🎉 ${friendName} hit ${milestone} points!`, 'success');
+      }
+
+      function getCategoryById(catId) {
+        return (
+          state.categories.find((c) => c.id === catId) ||
+          state.categories[0] || { id: 'cat_general', name: 'General', emoji: '🏷️' }
+        );
+      }
+
+      function formatRelativeTime(ts) {
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+        if (diffSec < 10) return 'Just now';
+        if (diffSec < 60) return `${diffSec}s ago`;
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return `${diffMin}m ago`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return `${diffHr}h ago`;
+        return `${Math.floor(diffHr / 24)}d ago`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function populateCategorySelects(selectedId = null) {
+        const selects = [
+          document.getElementById('goalCategoryInput'),
+          document.getElementById('customAdjustCategory'),
+        ];
+        selects.forEach((sel) => {
+          if (!sel) return;
+          const currentVal = selectedId || sel.value;
+          sel.innerHTML = state.categories
+            .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.emoji)} ${escapeHtml(c.name)}</option>`)
+            .join('');
+          if (currentVal && state.categories.some((c) => c.id === currentVal)) {
+            sel.value = currentVal;
+          }
+        });
+      }
+
+      function applyPointDelta(friendId, delta, goalTitle, emoji = '✨', categoryId = null) {
+        const friend = state.friends.find((f) => f.id === friendId);
+        if (!friend || !Number.isFinite(delta) || delta === 0) return;
+
+        const prevLeader = [...state.friends].sort((a, b) => b.points - a.points)[0];
+        const resolvedCatId = categoryId || (state.categories[0] && state.categories[0].id) || 'cat_general';
+
+        friend.points += delta;
+        lastPoppedFriendId = friend.id;
+
+        state.activities.unshift({
+          id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          friendId: friend.id,
+          friendName: friend.name,
+          goalTitle,
+          categoryId: resolvedCatId,
+          emoji,
+          delta,
+          timestamp: Date.now(),
+        });
+        if (state.activities.length > 120) state.activities.length = 120;
+
+        const milestones = [50, 100, 150, 200, 300, 500];
+        for (const m of milestones) {
+          const key = `${friend.id}_${m}`;
+          if (friend.points >= m && !state.celebratedMilestones[key]) {
+            state.celebratedMilestones[key] = true;
+            triggerCelebration(friend.name, m);
+            break;
+          }
+        }
+
+        const newLeader = [...state.friends].sort((a, b) => b.points - a.points)[0];
+        if (
+          prevLeader &&
+          newLeader &&
+          prevLeader.id !== newLeader.id &&
+          newLeader.points > prevLeader.points &&
+          newLeader.points > 0
+        ) {
+          showToast(`👑 ${newLeader.name} took #1 lead!`);
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 35, spread: 50, origin: { y: 0.7 } });
+          }
+        }
+
+        const sign = delta > 0 ? `+${delta}` : `${delta}`;
+        showToast(`${sign} pts for ${friend.name} (${goalTitle})`, delta > 0 ? 'success' : 'info');
+        saveAndSync();
+      }
+
+      function undoActivity(activityId) {
+        const idx = state.activities.findIndex((a) => a.id === activityId);
+        if (idx === -1) return;
+        const [removed] = state.activities.splice(idx, 1);
+        const friend = state.friends.find((f) => f.id === removed.friendId);
+        if (friend) {
+          friend.points -= removed.delta;
+        }
+        showToast(`Undid ${removed.delta > 0 ? '+' : ''}${removed.delta} pts for ${removed.friendName}`);
+        saveAndSync();
+      }
+
+      function renderLeaderboard() {
+        const grid = document.getElementById('leaderboardGrid');
+        const ranked = [...state.friends].sort((a, b) => b.points - a.points);
+        const maxPts = Math.max(100, ...ranked.map((f) => Math.max(0, f.points)));
+        const nextMilestone = Math.ceil((Math.max(1, ranked[0].points) + 1) / 50) * 50;
+        document.getElementById('seasonSummary').textContent = `Next milestone: ${nextMilestone} pts`;
+
+        const medals = ['🥇', '🥈', '🥉'];
+        const topScore = ranked[0].points;
+
+        grid.innerHTML = ranked
+          .map((friend, index) => {
+            const isLeader = index === 0 && friend.points > 0;
+            const behind = topScore - friend.points;
+            const pct = Math.max(0, Math.min(100, (Math.max(0, friend.points) / nextMilestone) * 100));
+            const popClass = lastPoppedFriendId === friend.id ? 'animate-pop' : '';
+            const goalCount = state.goals.filter((g) => g.friendId === friend.id).length;
+
+            return `
+              <div class="relative rounded-2xl bg-white dark:bg-slate-900 border ${
+                isLeader
+                  ? 'border-amber-400/80 dark:border-amber-500/60 ring-2 ring-amber-400/20'
+                  : 'border-slate-200/80 dark:border-slate-800'
+              } p-5 shadow-sm transition ${popClass}">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${friend.accentGradient} flex items-center justify-center text-white font-extrabold text-base shadow-md">
+                      ${friend.initials}
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-lg leading-none">${medals[index] || ''}</span>
+                        <h3 class="font-extrabold text-lg tracking-tight">${escapeHtml(friend.name)}</h3>
+                      </div>
+                      <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                        ${
+                          index === 0
+                            ? friend.points > 0
+                              ? 'Current Leader'
+                              : 'Tied at start'
+                            : behind === 0
+                            ? 'Tied for 1st'
+                            : `${behind} pts behind #1`
+                        } • ${goalCount} personal goals
+                      </p>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight ${
+                      friend.points < 0 ? 'text-rose-500' : ''
+                    }">${friend.points}</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">pts</div>
+                  </div>
+                </div>
+
+                <div class="mt-4 space-y-1.5">
+                  <div class="flex justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                    <span>Progress to ${nextMilestone} pts</span>
+                    <span>${Math.round(pct)}%</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div class="h-full ${friend.barColor} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        lastPoppedFriendId = null;
+      }
+
+      function renderCategoryComparison() {
+        const grid = document.getElementById('categoryComparisonGrid');
+        if (!grid) return;
+
+        grid.innerHTML = state.categories
+          .map((cat) => {
+            const totalsByFriend = state.friends.map((f) => {
+              const sum = state.activities
+                .filter((a) => a.friendId === f.id && a.categoryId === cat.id)
+                .reduce((acc, item) => acc + item.delta, 0);
+              return { friend: f, sum };
+            });
+
+            const goalCounts = state.friends
+              .map((f) => `${f.name[0]}:${state.goals.filter((g) => g.friendId === f.id && g.categoryId === cat.id).length}`)
+              .join(' ');
+
+            return `
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 p-3 space-y-2">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold truncate" title="${escapeHtml(cat.name)}">${escapeHtml(cat.emoji)} ${escapeHtml(cat.name)}</span>
+                  <span class="text-[10px] font-semibold text-slate-400 shrink-0">${goalCounts}</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-center">
+                  ${totalsByFriend
+                    .map(
+                      ({ friend, sum }) => `
+                    <div class="rounded-lg bg-white dark:bg-slate-900 px-1.5 py-1 border border-slate-200/60 dark:border-slate-800">
+                      <div class="text-[10px] font-semibold text-slate-400">${escapeHtml(friend.name)}</div>
+                      <div class="text-xs font-extrabold tabular-nums ${
+                        sum > 0
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : sum < 0
+                          ? 'text-rose-500'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }">${sum > 0 ? `+${sum}` : sum}</div>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderCategoryFilterBar() {
+        const bar = document.getElementById('categoryFilterBar');
+        if (!bar) return;
+
+        const pills = [
+          { id: 'all', label: 'All Categories', emoji: '🌐' },
+          ...state.categories.map((c) => ({ id: c.id, label: c.name, emoji: c.emoji })),
+        ];
+
+        bar.innerHTML = pills
+          .map((p) => {
+            const active = activeCategoryFilter === p.id;
+            return `
+              <button
+                type="button"
+                data-cat-filter="${escapeHtml(p.id)}"
+                class="cat-filter-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition active:scale-95 ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400'
+                }"
+              >
+                <span>${escapeHtml(p.emoji)}</span>
+                <span>${escapeHtml(p.label)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        bar.querySelectorAll('.cat-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCategoryFilter = btn.dataset.catFilter;
+            renderCategoryFilterBar();
+            renderFriendActionCards();
+          });
+        });
+      }
+
+      function renderFriendActionCards() {
+        const container = document.getElementById('friendActionCards');
+
+        container.innerHTML = state.friends
+          .map((friend) => {
+            const personalGoals = state.goals.filter((g) => {
+              if (g.friendId !== friend.id) return false;
+              if (activeTypeFilter === 'positive' && g.points < 0) return false;
+              if (activeTypeFilter === 'penalty' && g.points >= 0) return false;
+              if (activeCategoryFilter !== 'all' && g.categoryId !== activeCategoryFilter) return false;
+              return true;
+            });
+
+            return `
+              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br ${friend.accentGradient} flex items-center justify-center text-white font-bold text-xs shadow-sm">
+                      ${friend.initials}
+                    </span>
+                    <div>
+                      <h3 class="font-bold text-base leading-tight">${escapeHtml(friend.name)}'s Goals</h3>
+                      <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">${friend.points} pts total</span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-quick-add-goal="${friend.id}"
+                      class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 transition active:scale-95"
+                    >
+                      + Goal
+                    </button>
+                    <button
+                      type="button"
+                      data-custom-friend="${friend.id}"
+                      class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95"
+                    >
+                      ± Custom
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${
+                    personalGoals.length > 0
+                      ? personalGoals
+                          .map((goal) => {
+                            const isPenalty = goal.points < 0;
+                            const cat = getCategoryById(goal.categoryId);
+                            const badgeStyle = isPenalty
+                              ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                              : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+                            const borderHover = isPenalty
+                              ? 'hover:border-rose-400/70 dark:hover:border-rose-500/50'
+                              : 'hover:border-indigo-400/70 dark:hover:border-indigo-500/50';
+
+                            return `
+                              <button
+                                type="button"
+                                data-log-friend="${friend.id}"
+                                data-log-goal="${goal.id}"
+                                class="flex items-center justify-between gap-2 p-2.5 rounded-xl text-left bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 ${borderHover} transition active:scale-[0.98] group"
+                              >
+                                <div class="flex items-center gap-2 min-w-0">
+                                  <span class="text-lg shrink-0">${escapeHtml(goal.emoji)}</span>
+                                  <div class="min-w-0">
+                                    <div class="text-xs font-semibold truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">${escapeHtml(goal.title)}</div>
+                                    <div class="text-[10px] text-slate-400 truncate">${escapeHtml(cat.emoji)} ${escapeHtml(cat.name)} • ${escapeHtml(goal.frequency)}</div>
+                                  </div>
+                                </div>
+                                <span class="px-2 py-1 rounded-lg text-xs font-extrabold tabular-nums shrink-0 ${badgeStyle}">
+                                  ${goal.points > 0 ? `+${goal.points}` : goal.points}
+                                </span>
+                              </button>
+                            `;
+                          })
+                          .join('')
+                      : `<p class="col-span-full text-xs text-slate-400 py-2">No individual goals match this filter for ${escapeHtml(friend.name)}.</p>`
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll('[data-log-friend]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const friendId = btn.dataset.logFriend;
+            const goalId = btn.dataset.logGoal;
+            const goal = state.goals.find((g) => g.id === goalId);
+            if (goal) {
+              applyPointDelta(friendId, goal.points, goal.title, goal.emoji, goal.categoryId);
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-custom-friend]').forEach((btn) => {
+          btn.addEventListener('click', () => openCustomAdjustModal(btn.dataset.customFriend));
+        });
+
+        container.querySelectorAll('[data-quick-add-goal]').forEach((btn) => {
+          btn.addEventListener('click', () => openGoalModal(null, btn.dataset.quickAddGoal));
+        });
+      }
+
+      function renderManageFriendTabs() {
+        const tabsContainer = document.getElementById('manageFriendTabs');
+        if (!tabsContainer) return;
+
+        tabsContainer.innerHTML = state.friends
+          .map((f) => {
+            const active = f.id === activeManageFriendId;
+            const count = state.goals.filter((g) => g.friendId === f.id).length;
+            return `
+              <button
+                type="button"
+                data-manage-friend="${f.id}"
+                class="py-2 px-2 rounded-lg text-xs font-bold transition ${
+                  active
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }"
+              >
+                ${escapeHtml(f.name)} (${count})
+              </button>
+            `;
+          })
+          .join('');
+
+        tabsContainer.querySelectorAll('[data-manage-friend]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeManageFriendId = btn.dataset.manageFriend;
+            renderManageFriendTabs();
+            renderGoalsManager();
+          });
+        });
+      }
+
+      function renderGoalsManager() {
+        const list = document.getElementById('goalsManageList');
+        const friendGoals = state.goals.filter((g) => g.friendId === activeManageFriendId);
+        const owner = state.friends.find((f) => f.id === activeManageFriendId) || state.friends[0];
+
+        if (friendGoals.length === 0) {
+          list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${escapeHtml(owner.name)} has no individual goals yet. Click <strong>+ Add Goal</strong> to create one.</p>`;
+          return;
+        }
+
+        list.innerHTML = friendGoals
+          .map((goal) => {
+            const isPenalty = goal.points < 0;
+            const cat = getCategoryById(goal.categoryId);
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-lg shrink-0">${escapeHtml(goal.emoji)}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate">${escapeHtml(goal.title)}</div>
+                    <div class="text-[11px] font-semibold ${
+                      isPenalty ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'
+                    }">
+                      ${goal.points > 0 ? `+${goal.points}` : goal.points} pts • <span class="text-slate-400">${escapeHtml(cat.emoji)} ${escapeHtml(cat.name)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    data-edit-goal="${goal.id}"
+                    title="Edit Goal"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition text-xs"
+                  >✏️</button>
+                  <button
+                    type="button"
+                    data-delete-goal="${goal.id}"
+                    title="Delete Goal"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition text-xs"
+                  >🗑️</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        list.querySelectorAll('[data-edit-goal]').forEach((btn) => {
+          btn.addEventListener('click', () => openGoalModal(btn.dataset.editGoal));
+        });
+
+        list.querySelectorAll('[data-delete-goal]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.deleteGoal;
+            state.goals = state.goals.filter((g) => g.id !== id);
+            showToast('Individual goal deleted');
+            saveAndSync();
+          });
+        });
+      }
+
+      function renderActivityFeed() {
+        const list = document.getElementById('activityFeedList');
+        const undoBtn = document.getElementById('undoLatestBtn');
+        undoBtn.disabled = state.activities.length === 0;
+
+        if (state.activities.length === 0) {
+          list.innerHTML = `
+            <div class="text-center py-8 space-y-1">
+              <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">No activity yet</p>
+              <p class="text-xs text-slate-400">Tap any individual goal to log the first points!</p>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = state.activities
+          .slice(0, 30)
+          .map((act) => {
+            const isPos = act.delta >= 0;
+            const cat = getCategoryById(act.categoryId);
+            return `
+              <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-base shrink-0">${escapeHtml(act.emoji)}</span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold truncate">
+                      <span class="font-bold">${escapeHtml(act.friendName)}</span> • ${escapeHtml(act.goalTitle)}
+                    </p>
+                    <p class="text-[10px] text-slate-400">${escapeHtml(cat.name)} • ${formatRelativeTime(act.timestamp)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-xs font-extrabold tabular-nums ${
+                    isPos ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'
+                  }">${isPos ? `+${act.delta}` : act.delta}</span>
+                  <button
+                    type="button"
+                    data-undo-id="${act.id}"
+                    title="Undo this entry"
+                    class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-200/80 hover:bg-amber-200 dark:bg-slate-700 dark:hover:bg-amber-900/60 text-slate-700 dark:text-slate-200 transition"
+                  >Undo</button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        list.querySelectorAll('[data-undo-id]').forEach((btn) => {
+          btn.addEventListener('click', () => undoActivity(btn.dataset.undoId));
+        });
+      }
+
+      document.getElementById('undoLatestBtn').addEventListener('click', () => {
+        if (state.activities.length > 0) {
+          undoActivity(state.activities[0].id);
+        }
+      });
+
+      document.querySelectorAll('.type-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTypeFilter = btn.dataset.typeFilter;
+          document.querySelectorAll('.type-filter-btn').forEach((b) => {
+            const isSelected = b.dataset.typeFilter === activeTypeFilter;
+            b.className = isSelected
+              ? 'type-filter-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition'
+              : 'type-filter-btn px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+          });
+          renderFriendActionCards();
+        });
+      });
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      ['goalModal', 'categoriesModal', 'customAdjustModal', 'dataModal', 'resetModal'].forEach((id) => {
+        const modal = document.getElementById(id);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(id);
+        });
+      });
+
+      function openGoalModal(goalId = null, presetFriendId = null) {
+        populateCategorySelects();
+        const form = document.getElementById('goalForm');
+        form.reset();
+
+        if (goalId) {
+          const goal = state.goals.find((g) => g.id === goalId);
+          if (!goal) return;
+          document.getElementById('goalModalTitle').textContent = 'Edit Individual Goal';
+          document.getElementById('goalIdInput').value = goal.id;
+          document.getElementById('goalOwnerInput').value = goal.friendId;
+          document.getElementById('goalCategoryInput').value = goal.categoryId;
+          document.getElementById('goalEmojiInput').value = goal.emoji;
+          document.getElementById('goalTitleInput').value = goal.title;
+          document.getElementById('goalPointsInput').value = goal.points;
+          document.getElementById('goalFrequencyInput').value = goal.frequency || 'Daily';
+        } else {
+          document.getElementById('goalModalTitle').textContent = 'Add Individual Goal';
+          document.getElementById('goalIdInput').value = '';
+          document.getElementById('goalOwnerInput').value = presetFriendId || activeManageFriendId || 'jai';
+          if (activeCategoryFilter !== 'all') {
+            document.getElementById('goalCategoryInput').value = activeCategoryFilter;
+          }
+          document.getElementById('goalEmojiInput').value = '🎯';
+          document.getElementById('goalPointsInput').value = '10';
+        }
+
+        openModal('goalModal');
+        setTimeout(() => document.getElementById('goalTitleInput').focus(), 50);
+      }
+
+      document.getElementById('openGoalModalBtn').addEventListener('click', () => openGoalModal(null, activeManageFriendId));
+
+      document.getElementById('goalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('goalIdInput').value.trim();
+        const friendId = document.getElementById('goalOwnerInput').value;
+        const categoryId = document.getElementById('goalCategoryInput').value;
+        const emoji = document.getElementById('goalEmojiInput').value.trim() || '🎯';
+        const title = document.getElementById('goalTitleInput').value.trim();
+        const points = parseInt(document.getElementById('goalPointsInput').value, 10);
+        const frequency = document.getElementById('goalFrequencyInput').value;
+
+        if (!title || !Number.isFinite(points) || points === 0) {
+          showToast('Enter a goal title and non-zero points', 'error');
+          return;
+        }
+
+        if (id) {
+          const existing = state.goals.find((g) => g.id === id);
+          if (existing) {
+            existing.friendId = friendId;
+            existing.categoryId = categoryId;
+            existing.emoji = emoji;
+            existing.title = title;
+            existing.points = points;
+            existing.frequency = frequency;
+            showToast('Individual goal updated');
+          }
+        } else {
+          state.goals.push({
+            id: `goal_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            friendId,
+            categoryId,
+            title,
+            points,
+            emoji,
+            frequency,
+          });
+          showToast('Individual goal added');
+        }
+
+        activeManageFriendId = friendId;
+        closeModal('goalModal');
+        saveAndSync();
+      });
+
+      function resetCategoryForm() {
+        document.getElementById('categoryIdInput').value = '';
+        document.getElementById('categoryEmojiInput').value = '✨';
+        document.getElementById('categoryNameInput').value = '';
+        document.getElementById('categoryFormLabel').textContent = 'Add New Shared Category';
+        document.getElementById('saveCategoryBtn').textContent = 'Add';
+        document.getElementById('cancelCategoryEditBtn').classList.add('hidden');
+      }
+
+      function renderSharedCategoriesModalList() {
+        const container = document.getElementById('sharedCategoriesList');
+        if (!container) return;
+
+        container.innerHTML = state.categories
+          .map((cat) => {
+            const totalGoalsInCat = state.goals.filter((g) => g.categoryId === cat.id).length;
+            const canDelete = state.categories.length > 1;
+            return `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-lg shrink-0">${escapeHtml(cat.emoji)}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate">${escapeHtml(cat.name)}</div>
+                    <div class="text-[10px] text-slate-400">${totalGoalsInCat} individual goal${totalGoalsInCat === 1 ? '' : 's'} across all 3</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    data-edit-cat="${cat.id}"
+                    class="px-2 py-1 rounded-lg text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 transition"
+                  >Rename</button>
+                  ${
+                    canDelete
+                      ? `<button
+                          type="button"
+                          data-del-cat="${cat.id}"
+                          class="px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-500 hover:bg-rose-500/10 transition"
+                        >Delete</button>`
+                      : ''
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll('[data-edit-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cat = state.categories.find((c) => c.id === btn.dataset.editCat);
+            if (!cat) return;
+            document.getElementById('categoryIdInput').value = cat.id;
+            document.getElementById('categoryEmojiInput').value = cat.emoji;
+            document.getElementById('categoryNameInput').value = cat.name;
+            document.getElementById('categoryFormLabel').textContent = 'Edit Shared Category';
+            document.getElementById('saveCategoryBtn').textContent = 'Save';
+            document.getElementById('cancelCategoryEditBtn').classList.remove('hidden');
+          });
+        });
+
+        container.querySelectorAll('[data-del-cat]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const catId = btn.dataset.delCat;
+            if (state.categories.length <= 1) return;
+            state.categories = state.categories.filter((c) => c.id !== catId);
+            const fallbackId = state.categories[0].id;
+            state.goals.forEach((g) => {
+              if (g.categoryId === catId) g.categoryId = fallbackId;
+            });
+            state.activities.forEach((a) => {
+              if (a.categoryId === catId) a.categoryId = fallbackId;
+            });
+            if (activeCategoryFilter === catId) activeCategoryFilter = 'all';
+            resetCategoryForm();
+            showToast('Shared category removed');
+            saveAndSync();
+            renderSharedCategoriesModalList();
+          });
+        });
+      }
+
+      document.getElementById('openCategoriesModalBtn').addEventListener('click', () => {
+        resetCategoryForm();
+        renderSharedCategoriesModalList();
+        openModal('categoriesModal');
+      });
+
+      document.getElementById('cancelCategoryEditBtn').addEventListener('click', resetCategoryForm);
+
+      document.getElementById('categoryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('categoryIdInput').value.trim();
+        const emoji = document.getElementById('categoryEmojiInput').value.trim() || '🏷️';
+        const name = document.getElementById('categoryNameInput').value.trim();
+        if (!name) return;
+
+        if (id) {
+          const cat = state.categories.find((c) => c.id === id);
+          if (cat) {
+            cat.emoji = emoji;
+            cat.name = name;
+            showToast('Shared category updated');
+          }
+        } else {
+          state.categories.push({
+            id: `cat_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            name,
+            emoji,
+          });
+          showToast('New shared category added');
+        }
+
+        resetCategoryForm();
+        saveAndSync();
+        renderSharedCategoriesModalList();
+      });
+
+      function openCustomAdjustModal(friendId) {
+        const friend = state.friends.find((f) => f.id === friendId);
+        if (!friend) return;
+        populateCategorySelects(activeCategoryFilter !== 'all' ? activeCategoryFilter : null);
+        document.getElementById('customAdjustFriendId').value = friend.id;
+        document.getElementById('customAdjustTitle').textContent = `Custom Points — ${friend.name}`;
+        document.getElementById('customAdjustPoints').value = '5';
+        document.getElementById('customAdjustReason').value = '';
+        openModal('customAdjustModal');
+        setTimeout(() => document.getElementById('customAdjustReason').focus(), 50);
+      }
+
+      document.getElementById('customAdjustForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const friendId = document.getElementById('customAdjustFriendId').value;
+        const categoryId = document.getElementById('customAdjustCategory').value;
+        const pts = parseInt(document.getElementById('customAdjustPoints').value, 10);
+        const reason = document.getElementById('customAdjustReason').value.trim();
+        if (!Number.isFinite(pts) || pts === 0 || !reason) {
+          showToast('Enter non-zero points and a reason', 'error');
+          return;
+        }
+        closeModal('customAdjustModal');
+        applyPointDelta(friendId, pts, reason, pts > 0 ? '✨' : '⚠️', categoryId);
+      });
+
+      document.getElementById('openDataModalBtn').addEventListener('click', () => {
+        document.getElementById('jsonPayloadArea').value = JSON.stringify(state, null, 2);
+        openModal('dataModal');
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+        const textarea = document.getElementById('jsonPayloadArea');
+        try {
+          await navigator.clipboard.writeText(textarea.value);
+          showToast('JSON copied to clipboard!', 'success');
+        } catch {
+          textarea.select();
+          document.execCommand('copy');
+          showToast('JSON copied!');
+        }
+      });
+
+      document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `triopoints-live-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded JSON backup');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('jsonPayloadArea').value);
+          state = normalizeState(parsed);
+          closeModal('dataModal');
+          saveAndSync();
+          showToast('Imported & pushed live to all 3!', 'success');
+        } catch {
+          showToast('Invalid JSON format', 'error');
+        }
+      });
+
+      document.getElementById('openResetModalBtn').addEventListener('click', () => openModal('resetModal'));
+
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state.friends = state.friends.map((f) => ({ ...f, points: 0 }));
+        state.activities = [];
+        state.celebratedMilestones = {};
+        closeModal('resetModal');
+        saveAndSync();
+        showToast('Season reset to 0 for everyone');
+      });
+
+      document.getElementById('factoryResetBtn').addEventListener('click', () => {
+        state = createDefaultState();
+        activeCategoryFilter = 'all';
+        activeTypeFilter = 'all';
+        closeModal('resetModal');
+        saveAndSync();
+        showToast('Restored factory defaults');
+      });
+
+      function renderAll() {
+        populateCategorySelects();
+        renderLeaderboard();
+        renderCategoryComparison();
+        renderCategoryFilterBar();
+        renderFriendActionCards();
+        renderManageFriendTabs();
+        renderGoalsManager();
+        renderActivityFeed();
+      }
+
+      initTheme();
+      renderAll();
+      fetchStateFromCloud(true).then(() => subscribeToRealtimeUpdates());
+    })();
+  </script>
+</body>
+</html>
